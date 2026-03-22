@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claim Your Order — Roblox Digital Orders</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0e0e10;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      border: 1px solid #2a2a4a;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 48px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8888aa;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #b0b0cc;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    label .icon { font-size: 16px; }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 2px solid #2a2a4a;
+      background: #12121e;
+      color: #fff;
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #5865f2;
+      box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.2);
+    }
+
+    input::placeholder { color: #4a4a6a; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #5865f2, #4752c4);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(88, 101, 242, 0.4);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .message {
+      text-align: center;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .message.success {
+      display: block;
+      background: rgba(87, 242, 135, 0.1);
+      border: 1px solid rgba(87, 242, 135, 0.3);
+      color: #57f287;
+    }
+
+    .message.error {
+      display: block;
+      background: rgba(237, 66, 69, 0.1);
+      border: 1px solid rgba(237, 66, 69, 0.3);
+      color: #ed4245;
+    }
+
+    .avatar-preview {
+      text-align: center;
+      margin-bottom: 24px;
+      min-height: 80px;
+    }
+
+    .avatar-preview img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid #5865f2;
+      display: none;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #4a4a6a;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="logo">🎮</div>
+      <h1>Claim Your Order</h1>
+      <p class="subtitle">Fill in the details below to submit your order</p>
+
+      <div class="avatar-preview">
+        <img id="robloxAvatar" alt="Roblox Avatar">
+      </div>
+
+      <form id="claimForm">
+        <div class="form-group">
+          <label><span class="icon">📧</span> Email</label>
+          <input type="email" id="email" placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label><span class="icon">📦</span> Order Number</label>
+          <input type="text" id="orderNumber" placeholder="e.g. M5178" required>
+        </div>
+
+        <div class="form-group">
+          <label><span class="icon">🧑</span> Roblox Username</label>
+          <input type="text" id="robloxUsername" placeholder="e.g. Olly6775" required>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Submit Order
+        </button>
+      </form>
+
+      <div id="message" class="message"></div>
+
+      <div class="footer">Roblox Digital Orders System</div>
+    </div>
+  </div>
+
+  <script>
+    // Preview Roblox avatar when username is typed
+    let avatarTimeout;
+    const avatarImg = document.getElementById('robloxAvatar');
+    const usernameInput = document.getElementById('robloxUsername');
+
+    usernameInput.addEventListener('input', () => {
+      clearTimeout(avatarTimeout);
+      const username = usernameInput.value.trim();
+      if (username.length < 2) {
+        avatarImg.style.display = 'none';
+        return;
+      }
+
+      avatarTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch('https://users.roblox.com/v1/usernames/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
+          });
+          const data = await res.json();
+          if (data.data && data.data.length > 0) {
+            const userId = data.data[0].id;
+            const thumbRes = await fetch(
+              `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`
+            );
+            const thumbData = await thumbRes.json();
+            if (thumbData.data && thumbData.data.length > 0 && thumbData.data[0].imageUrl) {
+              avatarImg.src = thumbData.data[0].imageUrl;
+              avatarImg.style.display = 'inline-block';
+            }
+          } else {
+            avatarImg.style.display = 'none';
+          }
+        } catch {
+          avatarImg.style.display = 'none';
+        }
+      }, 600);
+    });
+
+    // Form submission
+    document.getElementById('claimForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      const messageEl = document.getElementById('message');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      messageEl.className = 'message';
+      messageEl.style.display = 'none';
+
+      const email = document.getElementById('email').value.trim();
+      const orderNumber = document.getElementById('orderNumber').value.trim();
+      const robloxUsername = usernameInput.value.trim();
+
+      try {
+        const res = await fetch('/api/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, orderNumber, robloxUsername }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          messageEl.textContent = '✅ Order submitted successfully!';
+          messageEl.className = 'message success';
+          document.getElementById('claimForm').reset();
+          avatarImg.style.display = 'none';
+        } else {
+          messageEl.textContent = '❌ ' + (data.error || 'Something went wrong.');
+          messageEl.className = 'message error';
+        }
+      } catch {
+        messageEl.textContent = '❌ Could not connect to server.';
+        messageEl.className = 'message error';
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Order';
+    });
+  </script>
+</body>
+</html>
